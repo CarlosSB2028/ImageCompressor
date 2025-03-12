@@ -6,3 +6,7 @@
 -}
 
 module Types where
+
+type Point = (Int, Int)
+type Color = (Int, Int, Int)
+type Pixel = (Point, Color)
