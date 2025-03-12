@@ -5,3 +5,4 @@
 -- Output
 -}
 
+module Output where

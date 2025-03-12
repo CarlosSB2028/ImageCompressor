@@ -7,7 +7,12 @@
 
 module Main (main) where
 
-import Lib
+import CLI()
+import KMeans()
+import Output()
+import Parser()
+import Types()
+import Utils()
 
 main :: IO ()
-main = someFunc
+main = putStrLn "projet lancer !"
