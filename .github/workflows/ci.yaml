@@ -22,7 +22,7 @@ jobs:
       - name: Run coding style check
         id: coding_style_check
         run: |
-          check.sh "$(pwd)" "$(pwd)" || exit 1
+          check.sh "$(pwd)" "$(pwd)"
           echo "error_report=$(<coding-style-reports.log)" >> $GITHUB_OUTPUT
       - name: Display coding style errors
         if: steps.coding_style_check.outputs.error_report != ''
