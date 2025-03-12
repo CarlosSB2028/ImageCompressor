@@ -19,14 +19,27 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Run coding style check
-        id: coding_style_check
+      - name: Check Makefile
+        id: Makefile
         run: |
           check.sh "$(pwd)" "$(pwd)"
           cat coding-style-reports.log
           echo "error_report=$(<coding-style-reports.log)" >> $GITHUB_OUTPUT
+      - name: Check src directory
+        id: src
+        run: |
+          check.sh "$(pwd)/src" "$(pwd)"
+          cat coding-style-reports.log
+          echo "error_report=$(<coding-style-reports.log)" >> $GITHUB_OUTPUT
+      - name: Check app directory
+        id: app
+        run: |
+          check.sh "$(pwd)/app" "$(pwd)"
+          cat coding-style-reports.log
+          echo "error_report=$(<coding-style-reports.log)" >> $GITHUB_OUTPUT
       - name: Display coding style errors
-        if: steps.coding_style_check.outputs.error_report != ''
+        id: display_errors
+        if: steps.Makefile.outputs.error_report != '' || steps.src.outputs.error_report != '' || steps.app.outputs.error_report != ''
         run: |
           echo "❌ Coding style errors were found."
           while IFS= read -r line; do
@@ -35,4 +48,4 @@ jobs:
             severity=$(echo "$line" | cut -d ':' -f 3)
             error_code=$(echo "$line" | cut -d ':' -f 4)
             echo "::error file=$file,line=$line_number::[$severity] coding style error: $file:$line_number $error_code"
-          done <<< "${{ steps.coding_style_check.outputs.error_report }}"
+          done <<< "$(echo "$GITHUB_OUTPUT" | grep -E '^\./')"
