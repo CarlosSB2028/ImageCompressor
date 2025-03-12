@@ -50,6 +50,7 @@ jobs:
 
       - name: Display coding style errors
         if: env.combined_error_report != ''
+        shell: bash
         run: |
           echo "❌ Coding style errors were found:"
           while IFS= read -r line; do
