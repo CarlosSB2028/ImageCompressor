@@ -1,0 +1,37 @@
+name: CI for imageCompressor
+
+on:
+  push:
+    branches:
+      - main
+      - workflow
+  pull_request:
+    branches:
+      - main
+
+env:
+  executable: "imageCompressor"
+
+jobs:
+  check_coding_style:
+    runs-on: ubuntu-latest
+    container: ghcr.io/epitech/coding-style-checker:latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Run coding style check
+        id: coding_style_check
+        run: |
+          check.sh "$(pwd)" "$(pwd)" || exit 1
+          echo "error_report=$(<coding-style-reports.log)" >> $GITHUB_OUTPUT
+      - name: Display coding style errors
+        if: steps.coding_style_check.outputs.error_report != ''
+        run: |
+          echo "❌ Coding style errors were found."
+          while IFS= read -r line; do
+            file=$(echo "$line" | cut -d ':' -f 1)
+            line_number=$(echo "$line" | cut -d ':' -f 2)
+            severity=$(echo "$line" | cut -d ':' -f 3)
+            error_code=$(echo "$line" | cut -d ':' -f 4)
+            echo "::error file=$file,line=$line_number::[$severity] coding style error: $file:$line_number $error_code"
+          done <<< "${{ steps.coding_style_check.outputs.error_report }}"
