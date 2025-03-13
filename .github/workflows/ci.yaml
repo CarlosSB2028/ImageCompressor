@@ -44,6 +44,7 @@ jobs:
           cat coding-style-reports.log >> coding-style-reports.txt
 
       - name: Display coding style errors
+        shell: bash
         run: |
           if [ -s coding-style-reports.txt ]; then
             echo "❌ Coding style errors were found:"
