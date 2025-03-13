@@ -43,11 +43,6 @@ jobs:
           check.sh "$(pwd)/app" "$(pwd)"
           cat coding-style-reports.log >> coding-style-reports.txt
 
-      - name: Combine error reports
-        id: combine_error_reports
-        run: |
-          echo "combined_error_report=$(cat coding-style-reports.txt)" >> $GITHUB_ENV
-
       - name: Display coding style errors
         run: |
           if [ -s coding-style-reports.txt ]; then
