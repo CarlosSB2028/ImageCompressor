@@ -23,16 +23,13 @@ data Options = Options
 parseOptions :: Parser Options
 parseOptions = Options
     <$> option auto
-        ( long "n"
-        <> metavar "N"
+        ( long "n" <> metavar "N"
         <> help "number of colors in the final image" )
     <*> option auto
-        ( long "l"
-        <> metavar "L"
+        ( long "l" <> metavar "L"
         <> help "convergence limit" )
     <*> strOption
-        ( long "f"
-        <> metavar "F"
+        ( long "f" <> metavar "F"
         <> help "path to the file containing the colors of the pixels" )
 
 getOptions :: IO Options
@@ -46,7 +43,6 @@ getOptions = execParser opts
 main :: IO ()
 main = do
     options <- getOptions
-    pixels <- catch (parseFile (optInputFile options)) $ \e -> do
-        hPutStrLn stderr $ "Error: " ++ show (e :: IOError)
-        exitFailure
+    pixels <- parseFile (optInputFile options) `catch` \e ->
+        hPutStrLn stderr ("Error: " ++ show (e :: IOError)) >> exitFailure
     putStrLn $ "Found " ++ show (length pixels) ++ " pixels in the input file."

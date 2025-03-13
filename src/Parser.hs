@@ -24,13 +24,11 @@ parsePixels str =
     in mapM parseLine fileLines
 
 parseLine :: String -> Either String Pixel
-parseLine line = do
-    let parts = words line
-    case parts of
-        (pointStr:colorStr:_) -> do
-            point <- parsePoint pointStr
-            color <- parseColor colorStr
-            return (point, color)
+parseLine line =
+    case words line of
+        (pointStr:colorStr:_) -> (,)
+            <$> parsePoint pointStr
+            <*> parseColor colorStr
         _ -> Left $ "Invalid line format: " ++ line
 
 parsePoint :: String -> Either String Point
