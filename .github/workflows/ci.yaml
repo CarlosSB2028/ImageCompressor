@@ -21,45 +21,53 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set file errors
+        run: |
+          touch coding-style-reports.txt
+    
       - name: Run coding style checker on the root directory
         id: check_root
         run: |
           check.sh "$(pwd)" "$(pwd)"
-          mv coding-style-reports.log coding-style-reports-root.log
-          echo "error_report_root=$(cat coding-style-reports-root.log || echo '')" >> $GITHUB_ENV
+          cat coding-style-reports.log >> coding-style-reports.txt
 
       - name: Run coding style checker on src directory
         id: check_src
         run: |
           check.sh "$(pwd)/src" "$(pwd)"
-          mv coding-style-reports.log coding-style-reports-src.log
-          echo "error_report_src=$(cat coding-style-reports-src.log || echo '')" >> $GITHUB_ENV
+          cat coding-style-reports.log >> coding-style-reports.txt
 
       - name: Run coding style checker on app directory
         id: check_app
         run: |
           check.sh "$(pwd)/app" "$(pwd)"
-          mv coding-style-reports.log coding-style-reports-app.log
-          echo "error_report_app=$(cat coding-style-reports-app.log || echo '')" >> $GITHUB_ENV
+          cat coding-style-reports.log >> coding-style-reports.txt
 
       - name: Combine error reports
-        id: combine_errors
+        id: combine_error_reports
         run: |
-          combined_error_report=$(cat coding-style-reports-root.log coding-style-reports-src.log coding-style-reports-app.log 2>/dev/null || echo '')
-          echo "combined_error_report=${combined_error_report}" >> $GITHUB_ENV
+          combined_error_report=$(cat coding-style-reports.txt)
+          echo "::set-env name=combined_error_report::$combined_error_report"
 
       - name: Display coding style errors
-        if: env.combined_error_report != ''
-        shell: bash
         run: |
-          echo "❌ Coding style errors were found:"
-          while IFS= read -r line; do
-            file=$(echo "$line" | cut -d ':' -f 1)
-            line_number=$(echo "$line" | cut -d ':' -f 2)
-            severity=$(echo "$line" | cut -d ':' -f 3)
-            error_code=$(echo "$line" | cut -d ':' -f 4)
-            echo "::error file=$file,line=$line_number::[$severity] coding style error: $file:$line_number $error_code"
-          done <<< "$(echo \"$combined_error_report\" | grep -E '^\./')"
+            if [ -s coding-style-reports.txt ]; then
+            combined_error_report=$(cat coding-style-reports.txt)
+            echo "❌ Coding style errors were found:"
+            echo "$combined_error_report" | while IFS= read -r line; do
+              if [[ "$line" =~ ^(\./.*):([0-9]+):([A-Z]+):(.*)$ ]]; then
+              file="${BASH_REMATCH[1]}"
+              line_number="${BASH_REMATCH[2]}"
+              severity="${BASH_REMATCH[3]}"
+              error_code="${BASH_REMATCH[4]}"
+              echo "::error file=$file,line=$line_number::[$severity] coding style error: $file:$line_number $error_code"
+              else
+              echo "⚠️ Invalid error format: $line"
+              fi
+            done
+            else
+            echo "✅ No coding style errors found."
+            fi
 
       - name: Fail if coding style errors are found
         if: env.combined_error_report != ''
