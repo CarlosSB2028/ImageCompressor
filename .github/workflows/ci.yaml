@@ -46,34 +46,28 @@ jobs:
       - name: Combine error reports
         id: combine_error_reports
         run: |
-          combined_error_report=$(cat coding-style-reports.txt)
-          echo "::set-env name=combined_error_report::$combined_error_report"
+          echo "combined_error_report=$(cat coding-style-reports.txt)" >> $GITHUB_ENV
 
       - name: Display coding style errors
         run: |
-            if [ -s coding-style-reports.txt ]; then
+          if [ -s coding-style-reports.txt ]; then
             combined_error_report=$(cat coding-style-reports.txt)
             echo "❌ Coding style errors were found:"
             echo "$combined_error_report" | while IFS= read -r line; do
               if [[ "$line" =~ ^(\./.*):([0-9]+):([A-Z]+):(.*)$ ]]; then
-              file="${BASH_REMATCH[1]}"
-              line_number="${BASH_REMATCH[2]}"
-              severity="${BASH_REMATCH[3]}"
-              error_code="${BASH_REMATCH[4]}"
-              echo "::error file=$file,line=$line_number::[$severity] coding style error: $file:$line_number $error_code"
+                file="${BASH_REMATCH[1]}"
+                line_number="${BASH_REMATCH[2]}"
+                severity="${BASH_REMATCH[3]}"
+                error_code="${BASH_REMATCH[4]}"
+                echo "::error file=$file,line=$line_number::[$severity] coding style error: $file:$line_number $error_code"
               else
-              echo "⚠️ Invalid error format: $line"
+                echo "⚠️ Invalid error format: $line"
               fi
             done
-            else
+            exit 1
+          else
             echo "✅ No coding style errors found."
-            fi
-
-      - name: Fail if coding style errors are found
-        if: env.combined_error_report != ''
-        run: |
-          echo "❌ Failing the workflow due to coding style errors."
-          exit 1
+          fi
 
   build_and_test:
     name: Build and Test
@@ -82,11 +76,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Set up environment
-        run: |
-          echo "Setting up the environment..."
-          # Add any setup commands here (e.g., installing dependencies)
 
       - name: Build the project
         run: |
