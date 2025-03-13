@@ -47,7 +47,6 @@ jobs:
         shell: bash
         run: |
           if [ -s coding-style-reports.txt ]; then
-            echo "❌ Coding style errors were found:"
             cat coding-style-reports.txt | while IFS= read -r line; do
               if [[ "$line" =~ ^(\./[^:]+):([0-9]+):([A-Z]+):(.+)$ ]]; then
                 file="${BASH_REMATCH[1]}"
@@ -56,16 +55,16 @@ jobs:
                 error_code="${BASH_REMATCH[4]}"
                 echo "::error file=$file,line=$line_number::[$severity] coding style error: $file:$line_number $error_code"
               else
-                echo "⚠️ Other error: $line"
+                echo "::error::⚠️ Other error: $line"
               fi
             done
             exit 1
           else
-            echo "✅ No coding style errors found."
+            echo "::notice::✅ No coding style errors found."
           fi
 
-  build_and_test:
-    name: Build and Test
+  build:
+    name: Build
     runs-on: ubuntu-latest
     needs: coding_style_check
     steps:
@@ -75,9 +74,43 @@ jobs:
       - name: Build the project
         run: |
           echo "Building the project..."
-          make build
+          make
+          if [ $? -eq 0 ]; then
+            echo "::notice::✅ The project was built successfully."
+          else
+            echo "::error::❌ The project failed to build."
+            exit 1
+          fi
+        
+      - name: Check executable
+        run: |
+          if [ ! -f ${{ env.executable }} ]; then
+            echo "::error::❌ The executable ${{ env.executable }} was not found."
+            exit 1
+          else
+            echo "::notice::✅ The executable ${{ env.executable }} was found."
+            if [ ! -x ${{ env.executable }} ]; then
+              echo "::error::❌ The executable ${{ env.executable }} is not executable."
+              exit 1
+            else
+              echo "::notice::✅ The executable ${{ env.executable }} is executable."
+            fi
+          fi
 
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
       - name: Run tests
         run: |
           echo "Running tests..."
           make test
+          if [ $? -eq 0 ]; then
+            echo "::notice::✅ All tests passed."
+          else
+            echo "::error::❌ Some tests failed."
+            exit 1
+          fi
