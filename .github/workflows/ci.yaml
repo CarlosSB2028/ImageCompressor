@@ -1,0 +1,64 @@
+name: CI for imageCompressor
+
+on:
+  push:
+    branches:
+      - main
+      - workflow
+  pull_request:
+    branches:
+      - main
+
+env:
+  executable: "imageCompressor"
+
+jobs:
+  coding_style_check:
+    name: Check Coding Style
+    runs-on: ubuntu-latest
+    container: ghcr.io/epitech/coding-style-checker:latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set file errors
+        run: |
+          touch coding-style-reports.txt
+    
+      - name: Run coding style checker on the root directory
+        id: check_root
+        run: |
+          check.sh "$(pwd)" "$(pwd)"
+          cat coding-style-reports.log >> coding-style-reports.txt
+
+      - name: Run coding style checker on src directory
+        id: check_src
+        run: |
+          check.sh "$(pwd)/src" "$(pwd)"
+          cat coding-style-reports.log >> coding-style-reports.txt
+
+      - name: Run coding style checker on app directory
+        id: check_app
+        run: |
+          check.sh "$(pwd)/app" "$(pwd)"
+          cat coding-style-reports.log >> coding-style-reports.txt
+
+      - name: Display coding style errors
+        shell: bash
+        run: |
+          if [ -s coding-style-reports.txt ]; then
+            cat coding-style-reports.txt | while IFS= read -r line; do
+              if [[ "$line" =~ ^(\./[^:]+):([0-9]+):([A-Z]+):(.+)$ ]]; then
+                file="${BASH_REMATCH[1]}"
+                line_number="${BASH_REMATCH[2]}"
+                severity="${BASH_REMATCH[3]}"
+                error_code="${BASH_REMATCH[4]}"
+                echo "::error file=$file,line=$line_number::[$severity] coding style error: $file:$line_number $error_code"
+              else
+                echo "::error::⚠️ Other error: $line"
+              fi
+            done
+            exit 1
+          else
+            echo "::notice::✅ No coding style errors found."
+          fi
