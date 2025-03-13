@@ -62,3 +62,60 @@ jobs:
           else
             echo "::notice::✅ No coding style errors found."
           fi
+
+  # build:
+  #   name: Build
+  #   runs-on: ubuntu-latest
+  #   needs: coding_style_check
+  #   container: ghcr.io/epitech/coding-style-checker:latest
+  #   steps:
+  #     - name: Checkout repository
+  #       uses: actions/checkout@v4
+
+  #     - name: Build the project
+  #       shell: bash
+  #       run: |
+  #         echo "Building the project..."
+  #         make
+  #         if [ $? -eq 0 ]; then
+  #           echo "::notice::✅ The project was built successfully."
+  #         else
+  #           echo "::error::❌ The project failed to build."
+  #           exit 1
+  #         fi
+
+  #     - name: Check executable
+  #       shell: bash
+  #       run: |
+  #         if [ ! -f ${{ env.executable }} ]; then
+  #           echo "::error::❌ The executable ${{ env.executable }} was not found."
+  #           exit 1
+  #         else
+  #           echo "::notice::✅ The executable ${{ env.executable }} was found."
+  #           if [ ! -x ${{ env.executable }} ]; then
+  #             echo "::error::❌ The executable ${{ env.executable }} is not executable."
+  #             exit 1
+  #           else
+  #             echo "::notice::✅ The executable ${{ env.executable }} is executable."
+  #           fi
+  #         fi
+
+  # tests:
+  #   name: Tests
+  #   runs-on: ubuntu-latest
+  #   needs: build
+  #   container: ghcr.io/epitech/coding-style-checker:latest
+  #   steps:
+  #     - name: Checkout repository
+  #       uses: actions/checkout@v4
+  #     - name: Run tests
+  #       shell: bash
+  #       run: |
+  #         echo "Running tests..."
+  #         make test
+  #         if [ $? -eq 0 ]; then
+  #           echo "::notice::✅ All tests passed."
+  #         else
+  #           echo "::error::❌ Some tests failed."
+  #           exit 1
+  #         fi
