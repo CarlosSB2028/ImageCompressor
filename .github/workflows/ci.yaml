@@ -48,11 +48,11 @@ jobs:
         run: |
           if [ -s coding-style-reports.txt ]; then
             cat coding-style-reports.txt | while IFS= read -r line; do
-              if [[ "$line" =~ ^(\./[^:]+):([0-9]+):([A-Za-z]+):([^#]+)(#.*)?$ ]]; then
-                file="${BASH_REMATCH[1]}"
-                line_number="${BASH_REMATCH[2]}"
-                severity="${BASH_REMATCH[3]}"
-                error_code="${BASH_REMATCH[4]}"
+              if [ $(echo "$line" | tr -cd ':' | wc -c) -ge 3 ]; then
+                file=$(echo "$line" | cut -d ':' -f 1)
+                line_number=$(echo "$line" | cut -d ':' -f 2)
+                severity=$(echo "$line" | cut -d ':' -f 3)
+                error_code=$(echo "$line" | cut -d ':' -f 4)
                 echo "::error file=$file,line=$line_number::[$severity] coding style error: $file:$line_number $error_code"
               else
                 echo "::error::⚠️ Other error: $line"
