@@ -5,4 +5,4 @@
 -- Utils
 -}
 
-module Utils where
+module Utils () where

@@ -25,6 +25,8 @@ fclean:	clean
 	rm -f $(NAME)
 
 cs: fclean
+	coding-style . .
+	cat coding-style-reports.log
 	coding-style ./src .
 	cat coding-style-reports.log
 	coding-style ./app .
