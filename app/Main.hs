@@ -12,8 +12,9 @@ import System.Exit (exitFailure)
 import System.IO (hPutStrLn, stderr)
 import Control.Exception (catch)
 import Parser (parseFile)
-import KMeans (kMeans)
-import Types (Pixel)
+import KMeans (kMeans, calculateCentroid)
+import Types (Pixel, Color, Centroid)
+import Output (formatClusters)
 
 data Options = Options
     { optNumColors :: Int
@@ -56,8 +57,30 @@ processPixels options pixels =
     let colors = map snd pixels in
     case kMeans (optNumColors options) (optConvergenceLimit options) colors of
         Left err -> handleClusteringError err
-        Right _ -> putStrLn "Clusters formated successfully!"
+        Right clusters -> handleClusteringSuccess pixels clusters
 
 handleClusteringError :: String -> IO ()
 handleClusteringError err =
     hPutStrLn stderr ("Error: " ++ err) >> exitFailure
+
+handleClusteringSuccess :: [Pixel] -> [[Color]] -> IO ()
+handleClusteringSuccess pixels clusters =
+    let centroids = map calculateCentroid clusters
+        zippedClusters = zipClusters pixels clusters
+    in printFormattedOutput zippedClusters centroids
+
+printFormattedOutput :: [[(Pixel, Color)]] -> [Centroid] -> IO ()
+printFormattedOutput zippedClusters centroids =
+    let formattedOutput = formatClusters zippedClusters centroids
+    in putStrLn formattedOutput
+
+zipClusters :: [Pixel] -> [[Color]] -> [[(Pixel, Color)]]
+zipClusters pixels clusters =
+    let pixelGroups = groupByCluster pixels clusters
+    in zipWith (\pixelsInCluster cluster ->
+        zip pixelsInCluster cluster) pixelGroups clusters
+
+groupByCluster :: [Pixel] -> [[Color]] -> [[Pixel]]
+groupByCluster pixels clusters =
+    map (\cluster -> [p | p@(_, color)
+    <- pixels, color `elem` cluster]) clusters
