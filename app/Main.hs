@@ -12,6 +12,7 @@ import System.Exit (exitFailure)
 import System.IO (hPutStrLn, stderr)
 import Control.Exception (catch)
 import Parser (parseFile)
+import KMeans (kMeans)
 import Types (Pixel)
 
 data Options = Options
@@ -43,6 +44,20 @@ getOptions = execParser opts
 main :: IO ()
 main = do
     options <- getOptions
-    pixels <- parseFile (optInputFile options) `catch` \e ->
-        hPutStrLn stderr ("Error: " ++ show (e :: IOError)) >> exitFailure
-    putStrLn $ "Found " ++ show (length pixels) ++ " pixels in the input file."
+    pixels <- loadPixels (optInputFile options)
+    processPixels options pixels
+
+loadPixels :: FilePath -> IO [Pixel]
+loadPixels filePath = parseFile filePath `catch` \e ->
+    hPutStrLn stderr ("Error: " ++ show (e :: IOError)) >> exitFailure
+
+processPixels :: Options -> [Pixel] -> IO ()
+processPixels options pixels =
+    let colors = map snd pixels in
+    case kMeans (optNumColors options) (optConvergenceLimit options) colors of
+        Left err -> handleClusteringError err
+        Right _ -> putStrLn "Clusters formated successfully!"
+
+handleClusteringError :: String -> IO ()
+handleClusteringError err =
+    hPutStrLn stderr ("Error: " ++ err) >> exitFailure
