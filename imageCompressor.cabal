@@ -30,7 +30,6 @@ library
       Output
       Parser
       Types
-      Utils
   other-modules:
       Paths_imageCompressor
   autogen-modules:
