@@ -7,10 +7,13 @@
 
 module Main (main) where
 
-import CLI (Options(..), getOptions, loadPixels, processPixels)
+import CLI (Options(..), getOptions, processPixels)
+import Parser (parseFile)
 
 main :: IO ()
 main = do
     options <- getOptions
-    pixels <- loadPixels (optInputFile options)
-    processPixels options pixels
+    result <- parseFile (optInputFile options)
+    case result of
+        Left err -> putStrLn $ "Failed to load pixels: " ++ err
+        Right pixels -> processPixels options pixels

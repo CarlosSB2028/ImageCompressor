@@ -10,7 +10,6 @@ module CLI (Options(..), getOptions, loadPixels, processPixels) where
 import Options.Applicative
 import System.Exit (exitFailure)
 import System.IO (hPutStrLn, stderr)
-import Control.Exception (catch)
 import Parser (parseFile)
 import KMeans (kMeans, calculateCentroid)
 import Types (Pixel, Color, Centroid)
@@ -43,8 +42,12 @@ getOptions = execParser opts
         <> header "imageCompressor - a pixel color clustering tool" )
 
 loadPixels :: FilePath -> IO [Pixel]
-loadPixels filePath = parseFile filePath `catch` \e ->
-    hPutStrLn stderr ("Error: " ++ show (e :: IOError)) >> exitFailure
+loadPixels filePath = do
+    result <- parseFile filePath
+    case result of
+        Left err ->
+            hPutStrLn stderr ("Error: " ++ err) >> exitFailure
+        Right pixels -> return pixels
 
 processPixels :: Options -> [Pixel] -> IO ()
 processPixels options pixels =
