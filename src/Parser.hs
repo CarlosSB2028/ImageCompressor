@@ -11,17 +11,20 @@ module Parser (
 
 import Types (Point, Color, Pixel)
 
-parseFile :: FilePath -> IO [Pixel]
+parseFile :: FilePath -> IO (Either String [Pixel])
 parseFile path = do
     content <- readFile path
-    case parsePixels content of
-        Left err -> error $ "Error parsing file: " ++ err
-        Right pixels -> return pixels
+    return $ parsePixels content
 
 parsePixels :: String -> Either String [Pixel]
 parsePixels str =
     let fileLines = filter (not . null) $ lines str
-    in mapM parseLine fileLines
+        results = map parseLine fileLines
+        errors = [err | Left err <- results]
+        pixels = [pixel | Right pixel <- results]
+    in if null errors
+       then Right pixels
+       else Left $ "Errors encountered: " ++ unlines errors
 
 parseLine :: String -> Either String Pixel
 parseLine line =
@@ -35,13 +38,15 @@ parsePoint :: String -> Either String Point
 parsePoint str =
     case reads str :: [(Point, String)] of
         [(point, "")] -> Right point
-        _ -> Left $ "Invalid point format: " ++ str
+        _ -> Left $ "Invalid point format: " ++
+            str ++ ". Expected format: (x,y)"
 
 parseColor :: String -> Either String Color
 parseColor str =
     case reads str :: [(Color, String)] of
         [(color, "")] -> validateColor color
-        _ -> Left $ "Invalid color format: " ++ str
+        _ -> Left $ "Invalid color format: " ++
+            str ++ ". Expected format: (r,g,b)"
 
 validateColor :: Color -> Either String Color
 validateColor c@(r, g, b)

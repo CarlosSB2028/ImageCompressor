@@ -14,27 +14,23 @@ import Types (Color, Centroid, Cluster)
 kMeans :: Int -> Double -> [Color] -> Either String [Cluster]
 kMeans k convergenceLimit points
     | k <= 0 = Left "Number of clusters must be greater than 0."
-    | k > length points =
-        Left "Number of clusters cannot exceed the number of points."
     | otherwise = Right $ runKMeans initialCentroids points convergenceLimit
   where
     initialCentroids = take k (cycle points)
 
 runKMeans :: [Centroid] -> [Color] -> Double -> [Cluster]
 runKMeans centroids points convergenceLimit =
-    kMeansIter centroids points convergenceLimit 100
+    kMeansIter centroids points convergenceLimit
 
-kMeansIter :: [Centroid] -> [Color] -> Double -> Int -> [Cluster]
-kMeansIter centroids points _ 0 =
-    assignPointsToClusters centroids points
-kMeansIter centroids points convergenceLimit maxIter =
+kMeansIter :: [Centroid] -> [Color] -> Double -> [Cluster]
+kMeansIter centroids points convergenceLimit =
     let clusters = assignPointsToClusters centroids points
         newCentroids = map calculateCentroid clusters
         centroidShift =
             maximum $ zipWith computeDistance centroids newCentroids
     in if centroidShift < convergenceLimit
        then clusters
-       else kMeansIter newCentroids points convergenceLimit (maxIter - 1)
+       else kMeansIter newCentroids points convergenceLimit
 
 assignPointsToClusters :: [Centroid] -> [Color] -> [Cluster]
 assignPointsToClusters centroids points =
