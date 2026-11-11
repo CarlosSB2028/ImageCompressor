@@ -34,6 +34,12 @@ scripts/demo.sh        # builds (stack, or plain ghc as fallback) and regenerate
 
 Checked on Linux with GHC 9.4.7 (built with plain `ghc`, not stack — the project pins `lts-23.3`): the program builds, compresses a 96×96 image into 2/4/8/16 colours in well under a second per run (see picture), and rejects a missing `-l` argument with exit code 84. The Hspec test files in `test/` are stubs and were not exercised.
 
+## Assignment (summary)
+
+Cluster the pixels of an image with the k-means algorithm in Haskell (`imageCompressor -n N -l L -f F`: number of colours, convergence limit, pixel file). Input is one `(x,y) (r,g,b)` line per pixel; output is, for each cluster, `--`, the mean colour, `-`, then its pixels. Convergence is reached when every centroid moves less than `L` between two iterations; euclidean distance in RGB. Errors exit with 84. Build with Stack (LTS 23, `hpack`, no `extra-deps`) wrapped in a Makefile; allowed dependencies in the library and executable are `base`, `random`, `parallel`, `optparse-applicative` and `containers` (plus JuicyPixels for the image bonus). Bonus: real image reading/writing, live display with Gloss, a generic k-means core.
+
+Compared with the code: the dependencies stay within the allowed list (`random` and `parallel` are not used, so the "parallel" part of the title is not exercised) and the CLI, output grammar and exit code 84 behave as described above; the bonus image conversion is in `bonus/my-kmeans`.
+
 ## Known limitations (kept as submitted)
 
 - Initial centroids are the first *N* pixels of the input, which makes the result depend on pixel order; with fewer distinct colours than clusters (for example the 9-pixel sample in `parsing.txt` with `-n 3`) two clusters can end up identical.
